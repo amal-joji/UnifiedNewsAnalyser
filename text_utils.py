@@ -24,3 +24,14 @@ def clean_text(text: str, stop_words: Optional[Iterable[str]] = None) -> str:
     cleaned = re.sub(r"\w*\d\w*", "", cleaned)
     words = [w for w in cleaned.split() if w not in active_stops]
     return " ".join(words)
+
+
+def extract_headline_stats(text: str, stop_words: Optional[Iterable[str]] = None) -> dict:
+    """Returns basic length and token statistics for a news headline."""
+    raw = str(text)
+    cleaned = clean_text(raw, stop_words=stop_words)
+    return {
+        "char_count": len(raw.strip()),
+        "raw_word_count": len(raw.split()),
+        "cleaned_token_count": len(cleaned.split()) if cleaned else 0,
+    }

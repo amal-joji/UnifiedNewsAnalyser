@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from text_utils import clean_text  # noqa: E402
+from text_utils import clean_text, extract_headline_stats  # noqa: E402
 
 
 class TestTextUtils(unittest.TestCase):
@@ -20,6 +20,12 @@ class TestTextUtils(unittest.TestCase):
         text = "The quick brown fox jumps over the lazy dog"
         result = clean_text(text, stop_words={"the", "over"})
         self.assertEqual(result, "quick brown fox jumps lazy dog")
+
+    def test_extract_headline_stats(self):
+        stats = extract_headline_stats("The market surges 10% today!", stop_words={"the"})
+        self.assertEqual(stats["char_count"], 28)
+        self.assertEqual(stats["raw_word_count"], 5)
+        self.assertEqual(stats["cleaned_token_count"], 3)
 
 
 if __name__ == "__main__":
