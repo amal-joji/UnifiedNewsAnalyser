@@ -31,24 +31,27 @@ def load_models():
 models = load_models()
 
 # ------------------------------------------------------------
-# 3. Prediction Functions
+# 2. Prediction Functions
 # ------------------------------------------------------------
-def predict_category(text):
+def predict_category(text: str) -> str:
+    """Predicts the news category for a headline using the TF-IDF classifier."""
     if not models["cat_model"]:
         return "⚠️ Category model not found"
-    cleaned = clean_text(text)
+    cleaned = clean_text(text, stop_words=stop)
     vec = models["cat_vectorizer"].transform([cleaned])
-    return models["cat_model"].predict(vec)[0]
+    return str(models["cat_model"].predict(vec)[0])
 
-def predict_fake(text):
+def predict_fake(text: str) -> str:
+    """Predicts whether a headline is likely fake or real."""
     if not models["fake_model"]:
         return "⚠️ Fake news model not found"
-    cleaned = clean_text(text)
+    cleaned = clean_text(text, stop_words=stop)
     vec = models["fake_vectorizer"].transform([cleaned])
     pred = models["fake_model"].predict(vec)[0]
     return "🟥 Fake" if pred == 1 else "🟩 Real"
 
-def predict_sentiment(text):
+def predict_sentiment(text: str) -> str:
+    """Returns formatted sentiment label and confidence score from BERT pipeline."""
     result = models["bert_sentiment"](text)[0]
     label = result["label"].capitalize()
     score = round(result["score"], 3)
