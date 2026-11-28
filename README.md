@@ -12,7 +12,12 @@ A **Streamlit** web application (`news.py`) that analyzes a news headline across
 
 ```text
 UnifiedNewsAnalyser/
-└── news.py    # Main Streamlit application (model loading, text cleaning, predictions, UI)
+├── news.py                  # Main Streamlit application (model loading, predictions, UI)
+├── text_utils.py            # Text normalization and stopword utilities
+├── tests/
+│   └── test_text_utils.py   # Unit tests for clean_text preprocessing
+├── CHANGELOG.md
+└── requirements.txt
 ```
 
 ---
@@ -72,6 +77,12 @@ Place the following `.pkl` files in the same directory as `news.py` for full fun
 
 ```bash
 streamlit run news.py
+```
+
+Run the unit tests:
+
+```bash
+python -m unittest discover -s tests
 ```
 
 1. Enter a news headline in the text area.
