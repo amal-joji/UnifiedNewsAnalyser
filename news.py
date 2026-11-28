@@ -1,16 +1,13 @@
-import re
-import string
 import joblib
-import nltk
 import streamlit as st
 from transformers import pipeline
-from nltk.corpus import stopwords
+
+from text_utils import clean_text, get_stopwords
 
 # ------------------------------------------------------------
 # 1. Setup
 # ------------------------------------------------------------
-nltk.download('stopwords')
-stop = set(stopwords.words('english'))
+stop = get_stopwords()
 
 # Load all pretrained models
 @st.cache_resource
@@ -19,30 +16,19 @@ def load_models():
     try:
         models["cat_model"] = joblib.load("news_category_model.pkl")
         models["cat_vectorizer"] = joblib.load("news_vectorizer.pkl")
-    except:
+    except (FileNotFoundError, OSError):
         models["cat_model"] = models["cat_vectorizer"] = None
 
     try:
         models["fake_model"] = joblib.load("fake_news_model.pkl")
         models["fake_vectorizer"] = joblib.load("tfidf_vectorizer.pkl")
-    except:
+    except (FileNotFoundError, OSError):
         models["fake_model"] = models["fake_vectorizer"] = None
 
     models["bert_sentiment"] = pipeline("sentiment-analysis")
     return models
 
 models = load_models()
-
-# ------------------------------------------------------------
-# 2. Text Cleaning
-# ------------------------------------------------------------
-def clean_text(text):
-    text = str(text).lower()
-    text = re.sub(r'https?://\S+|www\.\S+', '', text)
-    text = re.sub(r'[%s]' % re.escape(string.punctuation), '', text)
-    text = re.sub(r'\w*\d\w*', '', text)
-    words = [w for w in text.split() if w not in stop]
-    return " ".join(words)
 
 # ------------------------------------------------------------
 # 3. Prediction Functions
